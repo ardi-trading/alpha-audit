@@ -74,7 +74,7 @@ function render() {
             panel('Walk-forward • 60 train / 20 test', table(['Start', 'Window', 'Test'], r.folds.map(([s, k, x]) => [s, k, pct(x)])))) +
         panel('500 bootstrap paths • P05 / median / P95', r.bootstrap.map(pct).join('　/　') + '<p>Resample individual test days 500 times. These are the low, middle and high return estimates. This ignores runs of similar days and cannot predict future profits.</p><h2>Distance below the previous peak</h2>' + chart(a.dd) + 'Drawdown (%)') +
         panel('Reading the independent test', 'Sharpe compares average gains with overall variability. Sortino counts only downside for its risk measure. Drawdown is the biggest fall from a previous high. Profit factor divides summed positive returns by absolute losses. A dash means the ratio cannot be calculated.') +
-        panel('Imported synthetic ledger • ' + r.trades.length + ' trades', table(['Day', 'Signal', 'Training end', 'Entry', 'Fee bp', 'Flags'], r.trades.map(t => [t.day, t.signal, t.train_end, f(t.fill), t.fee, t.issues.length]))));
+        panel('Generated example • ' + r.trades.length + ' simulated trades', '<p>Python generated 220 artificial trading days using seed 41. After 80 setup days, 140 remained. '+(idx('Ledger')?'The clean rule uses past prices to choose its trade days.':'The deliberately flawed rule picks every day that closed above its open. It could only know that after the close.')+' No account records or uploaded trades are used.</p>'+table(['Day', 'Signal', 'Training end', 'Entry', 'Fee bp', 'Flags'], r.trades.map(t => [t.day, t.signal, t.train_end, f(t.fill), t.fee, t.issues.length]))));
     by('view').querySelector('.grid').after(exercise)
 }
 render()
