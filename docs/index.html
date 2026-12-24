@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AlphaAudit · Backtest reliability inspector</title><link rel="stylesheet" href="style.css"></head>
+<body><main><nav><a href="https://ardi-trading.github.io/quant-portfolio/">ARDI / QUANT</a><a href="https://github.com/ardi-trading/alpha-audit">GitHub ↗</a></nav>
+<header class=""><div><span class="tag">Backtest reliability inspector</span><h1>AlphaAudit</h1>
+<p>Separate reported performance from evidence that survives chronological validation.</p><span class="tag">Synthetic data · Hypothetical results</span></div></header>
+
+<div id="controls"></div><div id="error" role="alert"></div>
+<div id="view"></div><section><h2>Run the experiment</h2><p>Compare contaminated and clean trades. Raise friction and inspect the selected windows and held-out returns.</p><h2>Model assumptions</h2><p>Daily synthetic closes, 252 sessions, zero hurdle, sample volatility and full-series downside RMS. Long or cash momentum enters at the next session open and exits at close. Each trade pays round-trip basis points. Select on the prior 60 sessions and freeze for 20. IID bootstrap ignores dependence. Flags depend on supplied timestamps and bar bounds. Parameter dispersion is a warning only.</p></section>
+<script src="sample.js"></script><script src="ui.js"></script><script src="app.js"></script><footer>Educational simulations only · No live orders or investment advice</footer></main></body></html>
