@@ -19,3 +19,18 @@ class Validation(unittest.TestCase):
         self.assertLess(
             e.report(e.sample(), False, 30)["audit"]["total"], a["audit"]["total"]
         )
+
+    def test_fixed_trades(self):
+        r = e.report(e.sample(), False, 5)
+        self.assertAlmostEqual(r["fixed"][1][1], r["claimed"]["total"])
+        self.assertTrue(all(a[1] > b[1] for a, b in zip(r["fixed"], r["fixed"][1:])))
+
+    def test_future_prices_do_not_change_earlier_decisions(self):
+        market = e.sample()
+        a = e.report(market, False, 5)
+        for bar in market[120:]:
+            bar["close"] *= 0.95
+        b = e.report(market, False, 5)
+        self.assertEqual(a["folds"][:2], b["folds"][:2])
+        self.assertEqual(a["folds"][2][1], b["folds"][2][1])
+        self.assertEqual(a["audit"]["curve"][:41], b["audit"]["curve"][:41])

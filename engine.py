@@ -57,7 +57,7 @@ def inspect(t: dict, bar: dict) -> list[str]:
                 "Impossible entry · outside bar",
                 not bar["low"] <= t["fill"] <= bar["high"],
             ),
-            ("Costs omitted · zero fee", t["fee"] == 0),
+            ("Zero fee · verify costs", t["fee"] == 0),
         ]
         if bad
     ]
@@ -70,7 +70,7 @@ def report(rows: list[dict], dirty: bool, fee: int) -> dict:
         b = rows[i]
         return (
             b["close"] / b["open"] - 1 - fee / 10000
-            if b["open"] > rows[i - k]["open"]
+            if rows[i - 1]["close"] > rows[i - k]["open"]
             else 0.0
         )
 
@@ -86,7 +86,9 @@ def report(rows: list[dict], dirty: bool, fee: int) -> dict:
         for i in range(start, start + 20):
             b = rows[i]
             active = (
-                b["close"] > b["open"] if dirty else b["open"] > rows[i - k]["open"]
+                b["close"] > b["open"]
+                if dirty
+                else rows[i - 1]["close"] > rows[i - k]["open"]
             )
             if active:
                 t = dict(
@@ -106,7 +108,15 @@ def report(rows: list[dict], dirty: bool, fee: int) -> dict:
         100 * (math.prod(1 + x for x in rng.choices(held, k=len(held))) - 1)
         for _ in range(500)
     )
+    # Hold trade dates and fills fixed to isolate the fee effect.
+    fixed = []
+    for bp in (0, 5, 15, 30):
+        wealth = math.prod(
+            rows[t["day"]]["close"] / t["fill"] - bp / 10000 for t in ledger
+        )
+        fixed.append([bp, 100 * (wealth - 1)])
     return dict(
+        fixed=fixed,
         audit=metrics(held),
         claimed=metrics(reported),
         trades=ledger,

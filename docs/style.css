@@ -34,3 +34,27 @@ svg{width:100%;display:block}
 .card h2{font-size:28px;margin:10px 0}.card svg{margin-bottom:16px}
 .hero{display:grid;grid-template-columns:1.3fr 1fr;align-items:center}
 @media(max-width:760px){.grid,.hero{grid-template-columns:1fr;gap:0}section{padding:15px}nav{font-size:11px}header{padding-top:25px}.hero svg{display:none}.stats div{flex-basis:42%}strong{font-size:18px}}
+
+header{padding:24px 0 8px}h1{font-size:clamp(32px,5vw,54px)}header p{margin:6px 0 12px}
+article,aside{padding:22px;background:#142634;border:1px solid var(--line);border-radius:10px}
+article h2{margin:8px 0;font-size:25px;line-height:1.2}
+summary{cursor:pointer;padding:12px 0;border-bottom:1px solid var(--line)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 monospace}
+#error{color:#ed6657}button:focus-visible,summary:focus-visible{outline:3px solid #c28522}
+.stats strong{font-size:18px}section{padding:19px}
+@media(max-width:650px){.stats div{padding:10px}.stats{margin:10px 0}nav{padding:12px 0}}
+
+:root{color-scheme:light;--mint:#00665e;--line:#cad6cf}
+body{background:#f6f5ef;color:#16312f}section,.stats div,thead,select,input,button{background:#fff;color:#173b39}
+p,.stats,label,thead,footer{color:#435958}strong{color:#0c4945}
+button:hover,.play{color:white}article{background:#e0eee6}
+.warn,.bad,#error{color:#973924}svg text{fill:#334c52}svg path{stroke:#c2cfcd}
+svg polyline:first-of-type{stroke:#b66b19}svg polyline:last-of-type{stroke:#00776c}
+
+main{max-width:1080px}h1,article h2{font-family:Georgia,serif}h1{font-size:64px}
+nav{border-bottom:3px double #42615e}article{border-left:5px solid var(--mint)}
+section,.stats,article{border-radius:2px}.fold{display:inline-block;background:#cbebe0;padding:7px;margin:2px;font:14px monospace}
+.loss{background:#f8ded0;color:#923d25}summary{font-weight:600}
+
+.help{grid-column:1/-1;order:-1;font-size:15px}.help summary{color:var(--mint);font-weight:600;padding:8px 0}.help p{max-width:90ch}
+.stats label{padding:10px;background:white;flex:1}.stats input{width:100%}.stats label{min-width:120px}
