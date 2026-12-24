@@ -58,3 +58,13 @@ section,.stats,article{border-radius:2px}.fold{display:inline-block;background:#
 
 .help{grid-column:1/-1;order:-1;font-size:15px}.help summary{color:var(--mint);font-weight:600;padding:8px 0}.help p{max-width:90ch}
 .stats label{padding:10px;background:white;flex:1}.stats input{width:100%}.stats label{min-width:120px}
+
+button,select,input{font-family:inherit}
+main{min-width:0}header p{font-size:17px}
+@media(max-width:720px){main{width:94%!important}h1{font-size:34px!important}}
+main{width:min(91%,930px)}body{font:18px/1.58 Georgia,'Times New Roman',serif}
+h2,summary{font-family:Georgia,serif}h1{font-size:78px;letter-spacing:-.06em}
+.hist{display:flex;align-items:end;gap:4px;height:160px;border-bottom:1px solid}
+.hist div{flex:1;text-align:center;color:white;background:#187564;font:15px/22px monospace}
+.hist div:nth-child(-n+6){background:#994b36}
+@media(min-width:820px){#view>.stats div{flex-basis:26%}header{border-bottom:1px solid #888}}

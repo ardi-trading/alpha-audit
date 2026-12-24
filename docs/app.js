@@ -1,4 +1,4 @@
-controls(select('Ledger', 'Contaminated|Clean') + select('Cost', '0 bp|5 bp|15 bp|30 bp', 1) + button('Export sample', () => download({
+controls(select('Ledger', 'Contaminated|Clean') + select('Cost', '0 bp|5 bp|15 bp|30 bp', 1) + select('Markets', 'Cyclical|No drift|Reversed cycle') + button('Export sample', () => download({
     market: data.market,
     trades: current.trades
 })))
@@ -25,6 +25,20 @@ exercise.addEventListener('input', () => {
     }
 })
 diagnose()
+
+function repeatTest() {
+    const batch = data.replicas[idx('Markets')][idx('Cost')]
+    const sorted = batch.runs.map(r => r[1]).sort((a, b) => a - b)
+    const bins = Array(12).fill(0)
+    sorted.forEach(x => bins[Math.max(0, Math.min(11, Math.floor(x / 5) + 6))]++)
+    return panel('Would it work again?', '<p>We ran the independent rule on 100 new price histories. Markets changes only this experiment. Each bar counts results in a five-point return range. The outer bars include all more extreme outcomes.</p>' +
+        stats({
+            'Made money': batch.positive + ' / 100',
+            'Beat buying once': batch.ahead + ' / 100',
+            'Middle return': pct((sorted[49] + sorted[50]) / 2)
+        }) +
+        '<div class="hist">' + bins.map((n, i) => '<div title="' + ((i - 6) * 5) + '% to ' + ((i - 5) * 5) + '%" style="height:' + (16 + 75 * n / Math.max(...bins)) + '%">' + n + '</div>').join('') + '</div><p>← Losses　 /　 Gains →</p><details><summary>Inspect all 100 runs</summary>' + table(['Seed', 'Rule', 'Buy and hold'], batch.runs.map(([s, a, b]) => [s, pct(a), pct(b)])) + '</details><p>Buying once means holding through all 140 days and paying one round-trip cost. These synthetic histories share a model. They cannot establish a real edge.</p>')
+}
 
 function render() {
     by('view').after(exercise)
@@ -53,7 +67,7 @@ function render() {
         }) +
         grid(panel('Growth of 100 • 140 test days', chart(a.curve, r.claimed.curve) + '<p>Teal · independent test &nbsp; / &nbsp; Amber · ledger</p>') +
             panel('Evidence • ' + issues.length + ' flags', evidence || 'No violations in the supplied fields. Hidden leaks remain possible.')) +
-        grid(panel('Same trades, different fees', table(['Round trip', 'Ledger return'], r.fixed.map(([bp, v]) => [bp + ' bp', pct(v)])) + '<p>Only fees change here. One basis point is 0.01%. The Cost control above also refits the independent rule.</p>') +
+        repeatTest() + grid(panel('Same trades, different fees', table(['Round trip', 'Ledger return'], r.fixed.map(([bp, v]) => [bp + ' bp', pct(v)])) + '<p>Only fees change here. One basis point is 0.01%. The Cost control above also refits the independent rule.</p>') +
             panel('How often did the test win?', '<h2>' + positive + ' of 7 periods</h2><p>Choose a lookback using 60 past days. Keep it unchanged for the next 20 days. Repeat seven times. A single strong period can hide several losses.</p>' + r.folds.map(row => '<b class="fold ' + (row[2] < 0 ? 'loss' : '') + '">' + pct(row[2]) + '</b>').join(''))) +
         grid(panel('Window sensitivity', table(['Lookback', 'Net return'], r.sensitivity.map(([k, x]) => [k, pct(x)])) +
                 (Math.max(...r.sensitivity.map(x => x[1])) - Math.min(...r.sensitivity.map(x => x[1])) > 10 ? 'Spread exceeds 10 pp. Check for parameter selection bias.' : 'A narrow spread cannot exclude overfitting.')) +

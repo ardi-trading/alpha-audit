@@ -29,11 +29,11 @@ def metrics(r: list[float]) -> dict:
     )
 
 
-def sample() -> list[dict]:
-    rng = random.Random(41)
+def sample(seed: int = 41, drift: float = 0.002) -> list[dict]:
+    rng = random.Random(seed)
     rows, price = [], 100.0
     for i in range(220):
-        close = price * (1 + rng.gauss(0.002 * math.sin(i / 20), 0.012))
+        close = price * (1 + rng.gauss(drift * math.sin(i / 20), 0.012))
         rows.append(
             dict(
                 day=i,
@@ -63,7 +63,7 @@ def inspect(t: dict, bar: dict) -> list[str]:
     ]
 
 
-def report(rows: list[dict], dirty: bool, fee: int) -> dict:
+def report(rows: list[dict], dirty: bool, fee: int, fast: bool = False) -> dict:
     windows = [2, 5, 10, 20]
 
     def trial(i: int, k: int) -> float:
@@ -103,6 +103,8 @@ def report(rows: list[dict], dirty: bool, fee: int) -> dict:
                 reported.append(b["close"] / t["fill"] - 1 - t["fee"] / 10000)
             else:
                 reported.append(0.0)
+    if fast:
+        return metrics(held)
     rng = random.Random(57)
     boot = sorted(
         100 * (math.prod(1 + x for x in rng.choices(held, k=len(held))) - 1)
@@ -126,6 +128,20 @@ def report(rows: list[dict], dirty: bool, fee: int) -> dict:
     )
 
 
+def replication(fee: int, drift: float, count: int = 100) -> dict:
+    results = []
+    for seed in range(1000, 1000 + count):
+        rows = sample(seed, drift)
+        strategy = report(rows, False, fee, True)["total"]
+        hold = 100 * (rows[-1]["close"] / rows[80]["open"] - 1 - fee / 10000)
+        results.append([seed, strategy, hold])
+    return {
+        "runs": results,
+        "positive": sum(a > 0 for _, a, b in results),
+        "ahead": sum(a > b for _, a, b in results),
+    }
+
+
 if __name__ == "__main__":
     market = sample()
     Path("docs/sample.js").write_text(
@@ -133,6 +149,10 @@ if __name__ == "__main__":
         + json.dumps(
             dict(
                 market=market,
+                replicas=[
+                    [replication(f, d) for f in (0, 5, 15, 30)]
+                    for d in (0.002, 0, -0.002)
+                ],
                 reports=[
                     report(market, d, c) for d in (False, True) for c in (0, 5, 15, 30)
                 ],

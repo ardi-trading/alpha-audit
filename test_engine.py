@@ -34,3 +34,11 @@ class Validation(unittest.TestCase):
         self.assertEqual(a["folds"][:2], b["folds"][:2])
         self.assertEqual(a["folds"][2][1], b["folds"][2][1])
         self.assertEqual(a["audit"]["curve"][:41], b["audit"]["curve"][:41])
+
+    def test_extension(self):
+        a = e.replication(5, 0, 10)
+        self.assertEqual(a, e.replication(5, 0, 10))
+        self.assertEqual(len(a["runs"]), 10)
+        self.assertEqual(
+            a["runs"][0][1], e.report(e.sample(1000, 0), False, 5)["audit"]["total"]
+        )
